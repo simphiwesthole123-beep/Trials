@@ -1,365 +1,923 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Philani Sithole | Industrial Systems Engineer</title>
-    <style>
-        :root {
-            --bg-dark: #0f172a;
-            --bg-card: #1e293b;
-            --accent: #38bdf8;
-            --accent-secondary: #f59e0b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-main); overflow-x: hidden; }
-        
-        /* Cinematic Scroll Animations */
-        .reveal {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
-        }
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Philani Sithole | Industrial Engineering & Digital Automation</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --navy: #071324;
+      --navy-2: #0d2240;
+      --white: #ffffff;
+      --soft: #f2f6fc;
+      --ink: #0b192c;
+      --muted: #52647a;
+      --light-muted: #b5cae6;
+      --blue: #1677ff;
+      --line-light: rgba(11, 25, 44, 0.12);
+      --line-dark: rgba(255, 255, 255, 0.16);
+      --max: 1180px;
+      --glow: 0 0 40px rgba(22, 119, 255, 0.4);
+    }
 
-        /* Hero Section */
-        .hero {
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
-            position: relative;
-            overflow: hidden;
-        }
-        .hero::before {
-            content: '';
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            background: repeating-linear-gradient(transparent, transparent 50px, rgba(56, 189, 248, 0.03) 50px, rgba(56, 189, 248, 0.03) 51px);
-            animation: gridMove 20s linear infinite;
-        }
-        @keyframes gridMove { 0% { transform: translateY(0); } 100% { transform: translateY(50px); } }
-        
-        .hero h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            margin-bottom: 1rem;
-            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: fadeInDown 1s ease-out;
-        }
-        .hero p {
-            font-size: 1.25rem;
-            color: var(--text-muted);
-            max-width: 700px;
-            margin-bottom: 2rem;
-            animation: fadeInUp 1s ease-out 0.3s backwards;
-        }
-        .hero .badges {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            justify-content: center;
-            animation: fadeInUp 1s ease-out 0.6s backwards;
-        }
-        .badge {
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            padding: 0.5rem 1rem;
-            border-radius: 999px;
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--white);
+      color: var(--ink);
+      line-height: 1.6;
+      cursor: none;
+    }
+    a, button { cursor: none; }
+    a { color: inherit; text-decoration: none; }
 
-        /* Sections */
-        section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
-        h2 {
-            font-size: 2.5rem;
-            margin-bottom: 3rem;
-            text-align: center;
-            position: relative;
-            display: inline-block;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-        h2::after {
-            content: '';
-            display: block;
-            width: 60px;
-            height: 4px;
-            background: var(--accent-secondary);
-            margin: 0.5rem auto 0;
-            border-radius: 2px;
-        }
+    /* ============ CUSTOM CURSOR ============ */
+    .cursor-dot, .cursor-ring {
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.2s;
+    }
+    .cursor-dot {
+      width: 6px; height: 6px;
+      background: var(--blue);
+      box-shadow: 0 0 10px var(--blue);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(22, 119, 255, 0.5);
+      transition: width 0.25s, height 0.25s, border-color 0.25s, background 0.25s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring.hover {
+      width: 60px; height: 60px;
+      background: rgba(22, 119, 255, 0.15);
+      border-color: var(--blue);
+    }
+    @media (max-width: 920px) {
+      body, a, button { cursor: auto; }
+      .cursor-dot, .cursor-ring { display: none; }
+    }
 
-        /* Metrics Grid */
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-        .metric-card {
-            background: var(--bg-card);
-            padding: 2rem;
-            border-radius: 12px;
-            border-left: 4px solid var(--accent);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .metric-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.1);
-        }
-        .metric-value {
-            font-size: 2.5rem;
-            font-weight: 800;
-            color: var(--accent-secondary);
-            margin-bottom: 0.5rem;
-        }
-        .metric-label { color: var(--text-muted); font-size: 1rem; }
+    /* ============ NOISE OVERLAY ============ */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+      opacity: 0.04;
+      pointer-events: none;
+      z-index: 1000;
+      mix-blend-mode: overlay;
+    }
 
-        /* Tech Stack */
-        .tech-stack {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 2rem;
-        }
-        .tech-item {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 1rem 1.5rem;
-            border-radius: 8px;
-            font-weight: 600;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-        }
-        .tech-item:hover {
-            background: var(--accent);
-            color: var(--bg-dark);
-            border-color: var(--accent);
-        }
+    /* ============ NAV ============ */
+    .nav {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(7, 19, 36, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line-dark); color: var(--white);
+    }
+    .nav-inner {
+      max-width: var(--max); margin: 0 auto; padding: 0.85rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 800; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+      background: var(--blue); color: var(--white); font-weight: 900;
+      box-shadow: var(--glow);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(22, 119, 255, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(22, 119, 255, 0.8); }
+    }
+    .nav-links { display: flex; gap: 1.4rem; font-size: 0.9rem; color: var(--light-muted); }
+    .nav-links a { position: relative; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 2px; background: var(--blue);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover::after { width: 100%; }
 
-        /* Experience Timeline */
-        .timeline-item {
-            background: var(--bg-card);
-            padding: 2rem;
-            border-radius: 12px;
-            margin-bottom: 2rem;
-            position: relative;
-        }
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: -20px;
-            top: 2rem;
-            width: 12px;
-            height: 12px;
-            background: var(--accent-secondary);
-            border-radius: 50%;
-        }
-        .timeline-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-        .timeline-title { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-        .timeline-date { color: var(--text-muted); font-size: 0.9rem; }
-        .timeline-desc { color: var(--text-muted); line-height: 1.6; }
-        .timeline-desc li { margin-bottom: 0.5rem; margin-left: 1.2rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.7rem 1.2rem; border-radius: 9px; font-weight: 650; font-size: 0.9rem;
+      border: 1px solid transparent; transition: all 0.25s ease;
+      position: relative; overflow: hidden;
+    }
+    .btn::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.3), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s;
+    }
+    .btn:hover::before { transform: translateX(100%); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-blue { background: var(--blue); color: var(--white); box-shadow: var(--glow); }
+    .btn-ghost-light { border-color: var(--line-dark); color: var(--white); background: rgba(255,255,255,0.07); }
+    .btn-soft { background: var(--soft); color: var(--ink); border-color: var(--line-light); }
 
-        /* CTA */
-        .cta {
-            text-align: center;
-            padding: 8rem 2rem;
-            background: linear-gradient(180deg, var(--bg-dark) 0%, #172033 100%);
-        }
-        .btn {
-            display: inline-block;
-            background: var(--accent);
-            color: var(--bg-dark);
-            padding: 1rem 2.5rem;
-            border-radius: 8px;
-            font-weight: 700;
-            text-decoration: none;
-            margin-top: 2rem;
-            transition: all 0.3s ease;
-            border: 2px solid var(--accent);
-        }
-        .btn:hover {
-            background: transparent;
-            color: var(--accent);
-            transform: scale(1.05);
-        }
+    /* ============ HERO ============ */
+    .hero {
+      position: relative;
+      background: radial-gradient(circle at 80% 30%, rgba(22, 119, 255, 0.28), transparent 46%),
+                  linear-gradient(180deg, var(--navy), var(--navy-2));
+      color: var(--white); border-bottom: 1px solid var(--line-dark);
+      overflow: hidden;
+    }
+    #heroCanvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      opacity: 0.7;
+    }
+    .hero-inner {
+      position: relative; z-index: 2;
+      max-width: var(--max); margin: 0 auto; padding: 4.5rem 1.5rem;
+      display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 2.2rem; align-items: center;
+    }
+    .kicker {
+      font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: #7cc4ff; font-weight: 700; margin-bottom: 0.65rem;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .kicker::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--blue); box-shadow: 0 0 10px var(--blue);
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    h1 {
+      font-size: clamp(2.3rem, 5vw, 3.8rem); line-height: 1.06;
+      font-weight: 850; margin-bottom: 0.9rem;
+      background: linear-gradient(135deg, #ffffff 30%, #7cc4ff 70%, #ffffff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 4s linear infinite;
+    }
+    @keyframes shine {
+      to { background-position: 200% center; }
+    }
+    .roles {
+      display: inline-flex; flex-wrap: wrap; gap: 0.35rem;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--line-dark);
+      padding: 0.32rem; border-radius: 12px; margin-bottom: 1rem;
+      backdrop-filter: blur(10px);
+    }
+    .roles button {
+      background: transparent; color: var(--light-muted); border: 0;
+      padding: 0.42rem 0.8rem; border-radius: 8px; font-weight: 650; font-size: 0.85rem;
+      transition: all 0.25s;
+    }
+    .roles button.active { background: var(--blue); color: var(--white); box-shadow: 0 0 20px rgba(22,119,255,0.5); }
+    .role-line { font-size: clamp(1.3rem, 2.5vw, 1.95rem); font-weight: 800; margin-bottom: 0.75rem; min-height: 2.5em; }
+    .hero-sub { color: var(--light-muted); max-width: 54ch; margin-bottom: 1.5rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 
-        /* Animations */
-        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .hero-frame {
+      aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--line-dark); background: var(--navy);
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+    }
+    .hero-frame::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(22,119,255,0.2), transparent 60%);
+      pointer-events: none;
+    }
+    .hero-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-        /* Typing effect */
-        .typing-text::after {
-            content: '|';
-            animation: blink 1s infinite;
-        }
-        @keyframes blink { 50% { opacity: 0; } }
+    .section { max-width: var(--max); margin: 0 auto; padding: 4.5rem 1.5rem; position: relative; }
+    .label { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); font-weight: 800; margin-bottom: 0.35rem; }
+    h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.15; margin-bottom: 0.8rem; }
 
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 2.2rem; }
-            .timeline-header { flex-direction: column; }
-        }
-    </style>
+    /* ============ DOORS WITH MAGNETIC ============ */
+    .doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .door {
+      position: relative; min-height: 290px; border-radius: 18px; padding: 1.4rem;
+      display: flex; flex-direction: column; justify-content: flex-end; text-align: left;
+      color: var(--white); border: 0; overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.3s;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .door:hover { box-shadow: 0 22px 50px rgba(7, 19, 36, 0.35), 0 0 30px rgba(22,119,255,0.3); }
+    .door::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.15), transparent 40%);
+      opacity: 0; transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .door:hover::before { opacity: 1; }
+    .door-1 { background: linear-gradient(180deg, #1d6fe8, #0a2857); }
+    .door-2 { background: linear-gradient(180deg, #0b192c, #040b14); }
+    .door-3 { background: linear-gradient(180deg, #2a8cff, #0f3d7a); }
+    .door-4 { background: linear-gradient(180deg, #144999, #071324); }
+    .door small { opacity: 0.8; font-weight: 700; letter-spacing: 0.12em; margin-bottom: 0.35rem; font-size: 0.7rem; }
+    .door strong { font-size: 1.2rem; margin-bottom: 0.35rem; transform: translateZ(20px); }
+    .door span { font-size: 0.88rem; color: var(--light-muted); transform: translateZ(10px); }
+
+    /* ============ PROJECT CARDS (3D TILT) ============ */
+    .projects-top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .filter-btn {
+      background: var(--soft); color: var(--muted); border: 1px solid var(--line-light);
+      padding: 0.42rem 0.9rem; border-radius: 999px; font-size: 0.83rem; font-weight: 650;
+      transition: all 0.25s;
+    }
+    .filter-btn.active { background: var(--blue); color: var(--white); border-color: var(--blue); box-shadow: 0 0 20px rgba(22,119,255,0.3); }
+
+    .stack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+    .card {
+      position: sticky; top: 4.8rem;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line-light); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 14px 34px rgba(11, 25, 44, 0.08);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, box-shadow 0.3s;
+      will-change: transform;
+    }
+    .card:hover { box-shadow: 0 30px 60px rgba(11,25,44,0.15), 0 0 30px rgba(22,119,255,0.1); }
+    .card.hidden { display: none; }
+    .media { position: relative; aspect-ratio: 16 / 9; background: var(--navy); transform: translateZ(30px); }
+    .media img, .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .toggle {
+      position: absolute; top: 0.7rem; right: 0.7rem; display: flex; gap: 0.25rem;
+      background: rgba(7, 19, 36, 0.86); padding: 0.25rem; border-radius: 8px;
+      backdrop-filter: blur(10px);
+    }
+    .toggle button {
+      background: transparent; color: var(--light-muted); border: 0;
+      padding: 0.28rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
+    }
+    .toggle button.active { background: var(--blue); color: var(--white); }
+    .card-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; transform: translateZ(20px); }
+    .tag { font-size: 0.76rem; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.06em; }
+    .card-body p { color: var(--muted); font-size: 0.92rem; }
+
+    /* ============ MARQUEE ============ */
+    .marquee-wrap {
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--navy), var(--navy-2));
+      border-top: 1px solid var(--line-dark);
+      border-bottom: 1px solid var(--line-dark);
+      padding: 1.2rem 0;
+      color: var(--white);
+      position: relative;
+    }
+    .marquee-wrap::before, .marquee-wrap::after {
+      content: ''; position: absolute; top: 0; bottom: 0; width: 100px; z-index: 2; pointer-events: none;
+    }
+    .marquee-wrap::before { left: 0; background: linear-gradient(90deg, var(--navy), transparent); }
+    .marquee-wrap::after { right: 0; background: linear-gradient(270deg, var(--navy), transparent); }
+    .marquee-track {
+      display: flex; gap: 3rem; white-space: nowrap;
+      animation: marquee 30s linear infinite;
+      font-size: 1.2rem; font-weight: 700;
+    }
+    .marquee-track span { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--light-muted); }
+    .marquee-track span::before {
+      content: '◆'; color: var(--blue); text-shadow: 0 0 10px var(--blue);
+    }
+    @keyframes marquee {
+      to { transform: translateX(-50%); }
+    }
+
+    /* ============ TIMELINE ============ */
+    .time-band { background: var(--soft); border-top: 1px solid var(--line-light); border-bottom: 1px solid var(--line-light); }
+    .time-grid { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 2rem; align-items: start; }
+    .time-sticky { position: sticky; top: 5.5rem; }
+    .time-year {
+      font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 900; line-height: 0.95;
+      background: linear-gradient(180deg, var(--blue), #0a2857);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .time-list { display: flex; flex-direction: column; gap: 1rem; }
+    .time-card {
+      background: var(--white); border: 1px solid var(--line-light); border-radius: 16px; padding: 1.35rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .time-card:hover {
+      transform: translateX(8px);
+      box-shadow: -4px 4px 0 var(--blue);
+    }
+    .time-card small { color: var(--blue); font-weight: 800; }
+
+    /* ============ CTA ============ */
+    .cta {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: var(--white);
+      position: relative; overflow: hidden;
+    }
+    .cta::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1), transparent 50%);
+    }
+    .cta-inner { max-width: var(--max); margin: 0 auto; padding: 4.2rem 1.5rem; position: relative; z-index: 2; }
+
+    /* ============ FAB & DRAWER ============ */
+    .pitch-fab {
+      position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 80;
+      background: var(--navy); color: var(--white); border: 1px solid var(--line-dark);
+      border-radius: 999px; padding: 0.85rem 1.2rem; font-weight: 750;
+      box-shadow: 0 10px 30px rgba(7,19,36,0.3);
+    }
+    .pitch-drawer {
+      position: fixed; right: 1.25rem; bottom: 4.9rem; z-index: 80;
+      width: min(370px, calc(100vw - 2.5rem));
+      background: var(--white); border: 1px solid var(--line-light); border-radius: 16px;
+      padding: 1.15rem; box-shadow: 0 24px 60px rgba(7, 19, 36, 0.25); display: none;
+      backdrop-filter: blur(20px);
+    }
+    .pitch-drawer.open { display: block; animation: slideUp 0.3s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .pitch-drawer p { font-size: 0.9rem; color: var(--muted); margin: 0.55rem 0 0.9rem; }
+    .pitch-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    /* ============ MODAL ============ */
+    .modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(7,19,36,0.85); padding: 1.5rem; z-index: 100; backdrop-filter: blur(8px); }
+    .modal.open { display: grid; animation: fadeIn 0.25s; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-box { width: min(920px, 100%); background: var(--navy); color: var(--white); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--line-dark); }
+    .modal-close { background: transparent; color: var(--white); border: 1px solid var(--line-dark); border-radius: 8px; padding: 0.3rem 0.65rem; }
+    .modal video { width: 100%; max-height: 72vh; background: #000; display: block; }
+
+    /* ============ SCROLL REVEAL ============ */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 920px) {
+      .hero-inner, .doors, .stack-grid, .time-grid { grid-template-columns: 1fr; }
+      .card, .time-sticky { position: static; }
+      .nav-links { display: none; }
+      body, a, button { cursor: auto; }
+      .cursor-dot, .cursor-ring { display: none; }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Hero Section -->
-    <div class="hero">
-        <h1>Philani Sithole</h1>
-        <p class="typing-text" id="typing"></p>
-        <div class="badges">
-            <span class="badge">BEngTech Industrial Engineering</span>
-            <span class="badge">Lean Six Sigma Green Belt</span>
-            <span class="badge">StSAIIE Member</span>
+  <div class="cursor-dot"></div>
+  <div class="cursor-ring"></div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#home"><span class="brand-mark">PS</span><span>PHILANI SITHOLE</span></a>
+      <nav class="nav-links">
+        <a href="#doors">Doors</a>
+        <a href="#projects">Projects</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="btn btn-blue" href="#contact">Let's Connect →</a>
+    </div>
+  </header>
+
+  <section id="home" class="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-inner">
+      <div>
+        <div class="kicker">Industrial Engineer • Durban</div>
+        <h1 id="heroTitle">Hi, I'm Philani Sithole</h1>
+        <div class="roles" role="tablist">
+          <button type="button" class="active" data-role="ie">Lean &amp; DMAIC</button>
+          <button type="button" data-role="twin">Digital Twins</button>
+          <button type="button" data-role="bi">Power BI &amp; Gantt</button>
+          <button type="button" data-role="ai">AI &amp; Portals</button>
         </div>
+        <div id="roleLine" class="role-line">Balancing lines to 97% &amp; cutting waits from 40m to &lt;15m.</div>
+        <p class="hero-sub">
+          BEngTech Industrial Engineering (DUT). Interactive portfolio showcasing my photos
+          and walkthrough videos across operations, reliability analytics, and automation.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-blue" href="#projects">See My Work →</a>
+          <a class="btn btn-ghost-light" href="resume.pdf" download>Download Resume ↓</a>
+        </div>
+      </div>
+      <div class="hero-frame" id="heroFrame">
+        <img src="media/hero-bg.jpg" alt="Philani Sithole portrait" />
+      </div>
+    </div>
+  </section>
+
+  <section id="doors" class="section">
+    <div class="label reveal">Interactive Entry</div>
+    <h2 class="reveal">Magic happens behind the doors</h2>
+    <div class="doors">
+      <button type="button" class="door door-1 magnetic" data-jump="ci">
+        <small>DOOR 01</small>
+        <strong>Flow &amp; Balancing</strong>
+        <span>2D cost twins, 85%→97% balancing, waste walks &amp; time studies.</span>
+      </button>
+      <button type="button" class="door door-2 magnetic" data-jump="ai">
+        <small>DOOR 02</small>
+        <strong>AI &amp; Requisitions</strong>
+        <span>Digital approvals (40m→&lt;15m) &amp; AI shortage scanner (&lt;2m).</span>
+      </button>
+      <button type="button" class="door door-3 magnetic" data-jump="reliability">
+        <small>DOOR 03</small>
+        <strong>3D GLB &amp; Reliability</strong>
+        <span>SketchUp GLB extractor, Power BI MTBF/MTTR &amp; 25th-pct Gantt.</span>
+      </button>
+      <button type="button" class="door door-4 magnetic" data-jump="portal">
+        <small>DOOR 04</small>
+        <strong>Millwright Portal</strong>
+        <span>Job cards, spares tracking, condition checks &amp; PDF reports.</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="projects" class="section">
+    <div class="projects-top">
+      <div>
+        <div class="label reveal">Workstreams</div>
+        <h2 class="reveal">Photos &amp; Videos</h2>
+      </div>
+      <div class="filters reveal">
+        <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
+        <button type="button" class="filter-btn" data-filter="ci">Flow &amp; CI</button>
+        <button type="button" class="filter-btn" data-filter="ai">AI &amp; Requisitions</button>
+        <button type="button" class="filter-btn" data-filter="reliability">3D &amp; Reliability</button>
+        <button type="button" class="filter-btn" data-filter="portal">Millwright Portal</button>
+      </div>
     </div>
 
-    <!-- Impact Section -->
-    <section>
-        <h2 class="reveal">Operational Impact</h2>
-        <div class="metrics-grid">
-            <div class="metric-card reveal">
-                <div class="metric-value">R84,417</div>
-                <div class="metric-label">Annualized Labour Savings via 8 CI Initiatives</div>
-            </div>
-            <div class="metric-card reveal">
-                <div class="metric-value">85% → 97%</div>
-                <div class="metric-label">Line Balancing Efficiency Improvement</div>
-            </div>
-            <div class="metric-card reveal">
-                <div class="metric-value">-67%</div>
-                <div class="metric-label">Requisition Waiting Time (45m → 15m)</div>
-            </div>
-            <div class="metric-card reveal">
-                <div class="metric-value">49 → 54</div>
-                <div class="metric-label">Units/Hour Output Increase</div>
-            </div>
+    <div class="stack-grid">
+      <article class="card tilt" data-cats="ci" data-video="media/am-2d-twin.mp4" data-title="2D Warehouse Twin & Slotting Cost Model">
+        <div class="media">
+          <img class="m-img" src="media/am-2d-twin.jpg" alt="2D Warehouse Twin" />
+          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-2d-twin.mp4" type="video/mp4" /></video>
+          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
         </div>
-    </section>
+        <div class="card-body">
+          <div class="tag">2D Digital Twin</div>
+          <h3>Warehouse Movement &amp; Cost Model</h3>
+          <p>Mapped shelf-capture and movement costs in 2D; relocation modeling projected R85,000+ in savings.</p>
+          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
+        </div>
+      </article>
 
-    <!-- Experience Section -->
-    <section>
-        <h2 class="reveal">Professional Experience</h2>
-        <div class="timeline-item reveal">
-            <div class="timeline-header">
-                <span class="timeline-title">Graduate Industrial Engineer</span>
-                <span class="timeline-date">Aug 2026 – Present | City Logistics, Durban</span>
-            </div>
-            <ul class="timeline-desc">
-                <li>Architecting the Millwrights Maintenance Portal (Smartsheet + Power Automate) for data-driven preventative maintenance.</li>
-                <li>Designed AI-assisted Procurement & Spares Request Tracking System (Power Apps) to tighten lead times.</li>
-                <li>Built interactive 3D warehouse layout in SketchUp integrated into Power BI with predictive maintenance Gantt forecasting.</li>
-            </ul>
+      <article class="card tilt" data-cats="ci" data-video="media/am-line-balancing.mp4" data-title="Line Balancing (85% → 97%)">
+        <div class="media">
+          <img class="m-img" src="media/am-line-balancing.jpg" alt="Line Balancing" />
+          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-line-balancing.mp4" type="video/mp4" /></video>
+          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
         </div>
-        <div class="timeline-item reveal">
-            <div class="timeline-header">
-                <span class="timeline-title">Industrial Engineering Intern & Team Leader</span>
-                <span class="timeline-date">Feb 2026 – Aug 2026 | ASSA ABLOY, Pinetown</span>
-            </div>
-            <ul class="timeline-desc">
-                <li>Engineered a Power BI Warehouse Digital Twin for rack-slotting optimization and Cpk-based Picker Allocation dashboard.</li>
-                <li>Reduced shortage-capture time by 75% (8 → 2 mins) via automated workflows.</li>
-                <li>Promoted to team leader; trained incoming interns in IE fundamentals, data integrity, and Lean Six Sigma.</li>
-            </ul>
+        <div class="card-body">
+          <div class="tag">Line Balancing</div>
+          <h3>Throughput &amp; Station Balance</h3>
+          <p>Improved balance efficiency from 85% to 97% and raised hourly output per CV records.</p>
+          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
         </div>
-    </section>
+      </article>
 
-    <!-- Tech Stack Section -->
-    <section>
-        <h2 class="reveal">Technical Capabilities</h2>
-        <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;" class="reveal">
-            Bridging machine-level signals with boardroom KPIs through low-code architecture.
-        </p>
-        <div class="tech-stack reveal">
-            <div class="tech-item">Power BI</div>
-            <div class="tech-item">Power Apps</div>
-            <div class="tech-item">Power Automate</div>
-            <div class="tech-item">Smartsheet</div>
-            <div class="tech-item">SAP Business One</div>
-            <div class="tech-item">SketchUp 3D</div>
-            <div class="tech-item">n8n Automation</div>
-            <div class="tech-item">SPC / Cpk Analysis</div>
-            <div class="tech-item">DMAIC & Kaizen</div>
+      <article class="card tilt" data-cats="ai" data-video="media/am-dmaic-requisition.mp4" data-title="DMAIC Shortages & Digital Requisition">
+        <div class="media">
+          <img class="m-img" src="media/am-dmaic-requisition.jpg" alt="DMAIC Requisition" />
+          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-dmaic-requisition.mp4" type="video/mp4" /></video>
+          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
         </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section class="cta reveal">
-        <h2>Let’s Build Resilient Operations</h2>
-        <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">
-            Currently formalizing industrial systems ownership and ECSA candidate registration. 
-            Open to collaborating on productized, rapid-deployment spares and maintenance tracking systems.
-        </p>
-        <a href="mailto:philani.sithole@example.com" class="btn">Get In Touch</a>
-        <div style="margin-top: 2rem; display: flex; gap: 1.5rem; justify-content: center;">
-            <a href="#" style="color: var(--accent); text-decoration: none;">GitHub Portfolio</a>
-            <a href="#" style="color: var(--accent); text-decoration: none;">LinkedIn Profile</a>
+        <div class="card-body">
+          <div class="tag">DMAIC • Requisitions</div>
+          <h3>Shortage Root Causes &amp; Approvals</h3>
+          <p>Tackled forecasting, supplier defect returns, floor defects &amp; planning; cut store waits from 40m to &lt;15m.</p>
+          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
         </div>
-    </section>
+      </article>
 
-    <script>
-        // Typing Effect
-        const text = "Translating floor-level bottlenecks into live, low-cost analytical systems.";
-        const typingElement = document.getElementById('typing');
-        let i = 0;
-        function typeWriter() {
-            if (i < text.length) {
-                typingElement.innerHTML += text.charAt(i);
-                i++;
-                setTimeout(typeWriter, 40);
+      <article class="card tilt" data-cats="ai" data-video="media/am-ai-scanner.mp4" data-title="Consumables Allocation & AI Scanner">
+        <div class="media">
+          <img class="m-img" src="media/am-ai-scanner.jpg" alt="AI Scanner" />
+          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-ai-scanner.mp4" type="video/mp4" /></video>
+          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
+        </div>
+        <div class="card-body">
+          <div class="tag">Phase 1 &amp; 2 • AI</div>
+          <h3>Weekly Consumables &amp; Pickup Scanner</h3>
+          <p>Allocated weekly consumables from form frequency and used AI to scan shortages (&gt;8m → &lt;2m).</p>
+          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
+        </div>
+      </article>
+
+      <article class="card tilt" data-cats="ci" data-video="media/am-waste-walks.mp4" data-title="Waste Walks, Time Studies & CI">
+        <div class="media">
+          <img class="m-img" src="media/am-waste-walks.jpg" alt="Waste Walks" />
+          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-waste-walks.mp4" type="video/mp4" /></video>
+          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
+        </div>
+        <div class="card-body">
+          <div class="tag">Gemba • Time Studies</div>
+          <h3>Waste Walks &amp; CI Execution</h3>
+          <p>Recurring shop-floor waste walks, multi-operation time studies, and continuous improvement rollouts.</p>
+          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
+        </div>
+      </article>
+
+      <article class="card tilt" data-cats="reliability" data-video="media/cl-3d-glb-powerbi.mp4" data-title="3D GLB Extractor, MTBF/MTTR & Gantt">
+        <div class="media">
+          <img class="m-img" src="media/cl-3d-glb-powerbi.jpg" alt="3D GLB Power BI" />
+          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/cl-3d-glb-powerbi.mp4" type="video/mp4" /></video>
+          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
+        </div>
+        <div class="card-body">
+          <div class="tag">GLB • Power BI • Gantt</div>
+          <h3>Component Twin &amp; PM Forecasting</h3>
+          <p>SketchUp GLB instance extraction, Smartsheet job cards, MTBF/MTTR, and 25th-percentile repair-interval Gantt.</p>
+          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
+        </div>
+      </article>
+
+      <article class="card tilt" data-cats="portal" data-video="media/cl-millwright-portal.mp4" data-title="Millwrights Maintenance Portal">
+        <div class="media">
+          <img class="m-img" src="media/cl-millwright-portal.jpg" alt="Millwrights Portal" />
+          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/cl-millwright-portal.mp4" type="video/mp4" /></video>
+          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
+        </div>
+        <div class="card-body">
+          <div class="tag">Portal • Spares • Checks</div>
+          <h3>Millwrights Portal &amp; Condition Checks</h3>
+          <p>Job cards, Gantt schedules, spares tracking, and condition checklists with automated PDF reporting.</p>
+          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- INFINITE MARQUEE OF SKILLS -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Power BI</span><span>Power Apps</span><span>Power Automate</span><span>Smartsheet</span>
+      <span>Lean Six Sigma</span><span>DMAIC</span><span>Digital Twins</span><span>MTBF/MTTR</span>
+      <span>SketchUp GLB</span><span>SAP Business One</span><span>n8n Automation</span><span>SPC / Cpk</span>
+      <span>Power BI</span><span>Power Apps</span><span>Power Automate</span><span>Smartsheet</span>
+      <span>Lean Six Sigma</span><span>DMAIC</span><span>Digital Twins</span><span>MTBF/MTTR</span>
+      <span>SketchUp GLB</span><span>SAP Business One</span><span>n8n Automation</span><span>SPC / Cpk</span>
+    </div>
+  </div>
+
+  <section id="timeline" class="time-band">
+    <div class="section time-grid">
+      <div class="time-sticky">
+        <div class="label reveal">Progression</div>
+        <h2 class="reveal">Let's go back in time.</h2>
+        <div id="timeYear" class="time-year reveal">2026</div>
+      </div>
+      <div class="time-list">
+        <div class="time-card reveal" data-year="2026">
+          <small>2026 • ASSET MANAGEMENT &amp; AUTOMATION</small>
+          <h3>Millwright Portal, GLB Twins &amp; MTBF/MTTR</h3>
+          <p style="color:var(--muted);">Built component-level reliability dashboards, 25th-percentile Gantt logic, and maintenance portals.</p>
+        </div>
+        <div class="time-card reveal" data-year="2026">
+          <small>2026 • LEAN SIX SIGMA &amp; AI</small>
+          <h3>2D Cost Twins, Balancing &amp; Shortage AI</h3>
+          <p style="color:var(--muted);">Cut requisition waits from 40m to &lt;15m, balanced lines to 97%, and automated shortage scanning.</p>
+        </div>
+        <div class="time-card reveal" data-year="2026">
+          <small>DUT • BENGTECH INDUSTRIAL ENGINEERING</small>
+          <h3>Manufacturing, Pneumatics &amp; Green Belt</h3>
+          <p style="color:var(--muted);">Grounded in time studies, waste walks, statistical controls, and practical shop-floor problem solving.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="cta">
+    <div class="cta-inner">
+      <div class="label reveal" style="color:#b8deff;">Let's Build Something Great</div>
+      <h2 class="reveal" style="color:var(--white);">Ready to Optimize Operations?</h2>
+      <a class="btn btn-blue reveal" href="mailto:philani@example.com">Get In Touch →</a>
+    </div>
+  </section>
+
+  <button type="button" id="pitchFab" class="pitch-fab magnetic">🎤 Who Am I? (Funny)</button>
+  <div id="pitchDrawer" class="pitch-drawer">
+    <strong>Philani — Funny Portfolio Intro</strong>
+    <p id="pitchText">Meet Philani Sithole: an Industrial Engineer who killed paper store queues, modeled R85k+ in movement savings, trained AI to read shortage lists, and predicts Saturday repairs with 25th-percentile Gantt math.</p>
+    <div class="pitch-actions">
+      <button type="button" id="speakBtn" class="btn btn-blue">▶ Speak</button>
+      <button type="button" id="pitchClose" class="btn btn-soft">✕</button>
+    </div>
+  </div>
+
+  <div id="videoModal" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modalTitle">Demo</strong>
+        <button type="button" id="modalClose" class="modal-close">Close ✕</button>
+      </div>
+      <video id="modalVideo" controls playsinline></video>
+    </div>
+  </div>
+
+  <script>
+    /* ============ CUSTOM CURSOR ============ */
+    const dot = document.querySelector('.cursor-dot');
+    const ring = document.querySelector('.cursor-ring');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      dot.style.left = mouseX + 'px';
+      dot.style.top = mouseY + 'px';
+    });
+
+    function animateRing() {
+      ringX += (mouseX - ringX) * 0.15;
+      ringY += (mouseY - ringY) * 0.15;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button, .door, .card, .filter-btn').forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+    });
+
+    /* ============ THREE.JS HERO PARTICLES ============ */
+    (function initHeroParticles() {
+      const canvas = document.getElementById('heroCanvas');
+      const hero = document.querySelector('.hero');
+      if (!canvas || !window.THREE) return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, hero.clientWidth / hero.clientHeight, 0.1, 1000);
+      camera.position.z = 5;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(hero.clientWidth, hero.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Particles
+      const particleCount = 600;
+      const positions = new Float32Array(particleCount * 3);
+      const velocities = [];
+      for (let i = 0; i < particleCount; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 12;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+        velocities.push({
+          x: (Math.random() - 0.5) * 0.003,
+          y: (Math.random() - 0.5) * 0.003,
+          z: (Math.random() - 0.5) * 0.003
+        });
+      }
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const material = new THREE.PointsMaterial({
+        color: 0x7cc4ff, size: 0.03, transparent: true, opacity: 0.85,
+        blending: THREE.AdditiveBlending
+      });
+      const points = new THREE.Points(geometry, material);
+      scene.add(points);
+
+      // Connection lines
+      const lineMaterial = new THREE.LineBasicMaterial({
+        color: 0x1677ff, transparent: true, opacity: 0.15
+      });
+      const lineGeometry = new THREE.BufferGeometry();
+      const linePositions = new Float32Array(particleCount * 6);
+      lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+      const lines = new THREE.LineSegments(lineGeometry, lineMaterial);
+      scene.add(lines);
+
+      let targetRotX = 0, targetRotY = 0;
+      hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        targetRotY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.3;
+        targetRotX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.3;
+      });
+
+      function updateLines() {
+        const pos = geometry.attributes.position.array;
+        let idx = 0;
+        const maxDist = 1.2;
+        for (let i = 0; i < Math.min(particleCount, 80); i++) {
+          for (let j = i + 1; j < Math.min(particleCount, 80); j++) {
+            const dx = pos[i*3] - pos[j*3];
+            const dy = pos[i*3+1] - pos[j*3+1];
+            const dz = pos[i*3+2] - pos[j*3+2];
+            const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+            if (dist < maxDist && idx < linePositions.length - 6) {
+              linePositions[idx++] = pos[i*3];
+              linePositions[idx++] = pos[i*3+1];
+              linePositions[idx++] = pos[i*3+2];
+              linePositions[idx++] = pos[j*3];
+              linePositions[idx++] = pos[j*3+1];
+              linePositions[idx++] = pos[j*3+2];
             }
+          }
         }
-        setTimeout(typeWriter, 1000);
+        for (let k = idx; k < linePositions.length; k++) linePositions[k] = 0;
+        lineGeometry.attributes.position.needsUpdate = true;
+      }
 
-        // Scroll Reveal Animation
-        const observerOptions = { threshold: 0.1, rootMargin: "0px 0px -50px 0px" };
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
-            });
-        }, observerOptions);
+      function animate() {
+        requestAnimationFrame(animate);
+        const pos = geometry.attributes.position.array;
+        for (let i = 0; i < particleCount; i++) {
+          pos[i*3] += velocities[i].x;
+          pos[i*3+1] += velocities[i].y;
+          pos[i*3+2] += velocities[i].z;
+          if (Math.abs(pos[i*3]) > 6) velocities[i].x *= -1;
+          if (Math.abs(pos[i*3+1]) > 4) velocities[i].y *= -1;
+          if (Math.abs(pos[i*3+2]) > 3) velocities[i].z *= -1;
+        }
+        geometry.attributes.position.needsUpdate = true;
+        updateLines();
 
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        scene.rotation.y += (targetRotY - scene.rotation.y) * 0.05;
+        scene.rotation.x += (targetRotX - scene.rotation.x) * 0.05;
+        scene.rotation.y += 0.0008;
 
-        // Number Counter Animation
-        const metricObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const target = entry.target;
-                    const finalValue = target.innerText;
-                    // Simple animation trigger, in production you'd parse numbers and count up
-                    target.style.opacity = 1;
-                    target.style.transform = 'scale(1.1)';
-                    setTimeout(() => { target.style.transform = 'scale(1)'; }, 300);
-                    metricObserver.unobserve(target);
-                }
-            });
-        }, { threshold: 0.5 });
+        renderer.render(scene, camera);
+      }
+      animate();
 
-        document.querySelectorAll('.metric-value').forEach(el => metricObserver.observe(el));
-    </script>
+      window.addEventListener('resize', () => {
+        camera.aspect = hero.clientWidth / hero.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(hero.clientWidth, hero.clientHeight);
+      });
+    })();
+
+    /* ============ HERO PARALLAX + TEXT SCRAMBLE ============ */
+    const heroFrame = document.getElementById('heroFrame');
+    document.querySelector('.hero').addEventListener('mousemove', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      heroFrame.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateZ(10px)`;
+    });
+
+    // Text scramble effect
+    class TextScramble {
+      constructor(el) { this.el = el; this.chars = '!<>-_\\/[]{}—=+*^?#_______'; this.queue = []; this.frame = 0; }
+      setText(newText) {
+        const oldText = this.el.innerText;
+        const length = Math.max(oldText.length, newText.length);
+        this.queue = [];
+        for (let i = 0; i < length; i++) {
+          const from = oldText[i] || '';
+          const to = newText[i] || '';
+          const start = Math.floor(Math.random() * 20);
+          const end = start + Math.floor(Math.random() * 20);
+          this.queue.push({ from, to, start, end });
+        }
+        this.frame = 0;
+        this.update();
+      }
+      update() {
+        let output = '', complete = 0;
+        for (let i = 0; i < this.queue.length; i++) {
+          let { from, to, start, end, char } = this.queue[i];
+          if (this.frame >= end) { complete++; output += to; }
+          else if (this.frame >= start) {
+            if (!char || Math.random() < 0.28) {
+              char = this.chars[Math.floor(Math.random() * this.chars.length)];
+              this.queue[i].char = char;
+            }
+            output += `<span style="color:#7cc4ff">${char}</span>`;
+          } else output += from;
+        }
+        this.el.innerHTML = output;
+        if (complete < this.queue.length) {
+          this.frameRequest = requestAnimationFrame(() => this.update());
+          this.frame++;
+        }
+      }
+    }
+    const scrambler = new TextScramble(document.getElementById('heroTitle'));
+    setTimeout(() => scrambler.setText("Hi, I'm Philani Sithole"), 300);
+
+    /* ============ ROLES TABS ============ */
+    const lines = {
+      ie: "Balancing lines to 97% & cutting waits from 40m to <15m.",
+      twin: "2D cost twins (R85k+) & SketchUp GLB instance extractors.",
+      bi: "Power BI MTBF/MTTR + 25th-percentile repair-interval Gantt.",
+      ai: "AI pickup-list shortage scanners (<2m) & Millwright portals."
+    };
+    document.querySelectorAll(".roles button[data-role]").forEach((btn) => {
+      if (!lines[btn.dataset.role]) return;
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".roles button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("roleLine").textContent = lines[btn.dataset.role];
+      });
+    });
+
+    /* ============ MAGNETIC EFFECT ============ */
+    document.querySelectorAll('.magnetic').forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        el.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = '';
+      });
+    });
+
+    /* ============ DOOR SPOTLIGHT EFFECT ============ */
+    document.querySelectorAll('.door').forEach(door => {
+      door.addEventListener('mousemove', (e) => {
+        const rect = door.getBoundingClientRect();
+        door.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        door.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    /* ============ 3D TILT ON CARDS ============ */
+    document.querySelectorAll('.tilt').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateZ(10px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    /* ============ FILTERS & DOORS ============ */
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const cards = document.querySelectorAll(".card");
+    function setFilter(f) {
+      filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === f));
+      cards.forEach((c) => c.classList.toggle("hidden", f !== "all" && !c.dataset.cats.split(" ").includes(f)));
+    }
+    filterBtns.forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter)));
+    document.querySelectorAll(".door").forEach((d) => {
+      d.addEventListener("click", () => { setFilter(d.dataset.jump); document.getElementById("projects").scrollIntoView({ behavior: "smooth" }); });
+    });
+
+    /* ============ MODAL ============ */
+    const modal = document.getElementById("videoModal");
+    const modalVideo = document.getElementById("modalVideo");
+    const modalTitle = document.getElementById("modalTitle");
+    cards.forEach((card) => {
+      const img = card.querySelector(".m-img");
+      const vid = card.querySelector(".m-vid");
+      card.querySelectorAll(".toggle button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const isVid = btn.dataset.mode === "vid";
+          card.querySelectorAll(".toggle button").forEach((b) => b.classList.toggle("active", b === btn));
+          img.style.display = isVid ? "none" : "block";
+          vid.style.display = isVid ? "block" : "none";
+          if (isVid) vid.play().catch(() => {}); else vid.pause();
+        });
+      });
+      card.querySelector(".open-modal").addEventListener("click", () => {
+        modalTitle.textContent = card.dataset.title;
+        modalVideo.src = card.dataset.video;
+        modal.classList.add("open");
+        modalVideo.play().catch(() => {});
+      });
+    });
+    function closeModal() { modalVideo.pause(); modalVideo.removeAttribute("src"); modal.classList.remove("open"); }
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    /* ============ PITCH DRAWER ============ */
+    const drawer = document.getElementById("pitchDrawer");
+    document.getElementById("pitchFab").addEventListener("click", () => drawer.classList.toggle("open"));
+    document.getElementById("pitchClose").addEventListener("click", () => drawer.classList.remove("open"));
+    document.getElementById("speakBtn").addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById("pitchText").textContent));
+    });
+
+    /* ============ SCROLL REVEAL ============ */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
 </body>
 </html>
