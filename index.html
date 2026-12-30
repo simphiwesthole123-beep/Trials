@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Philani Sithole | Industrial Systems Engineer</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #38bdf8;
+            --accent-secondary: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); overflow-x: hidden; }
+        
+        /* Cinematic Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(transparent, transparent 50px, rgba(56, 189, 248, 0.03) 50px, rgba(56, 189, 248, 0.03) 51px);
+            animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove { 0% { transform: translateY(0); } 100% { transform: translateY(50px); } }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInDown 1s ease-out;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+        .hero .badges {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+        }
+        .badge {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Sections */
+        section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-secondary);
+            margin: 0.5rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .metric-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.1);
+        }
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-secondary);
+            margin-bottom: 0.5rem;
+        }
+        .metric-label { color: var(--text-muted); font-size: 1rem; }
+
+        /* Tech Stack */
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        .tech-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .tech-item:hover {
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-color: var(--accent);
+        }
+
+        /* Experience Timeline */
+        .timeline-item {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 2rem;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-secondary);
+            border-radius: 50%;
+        }
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .timeline-title { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+        .timeline-date { color: var(--text-muted); font-size: 0.9rem; }
+        .timeline-desc { color: var(--text-muted); line-height: 1.6; }
+        .timeline-desc li { margin-bottom: 0.5rem; margin-left: 1.2rem; }
+
+        /* CTA */
+        .cta {
+            text-align: center;
+            padding: 8rem 2rem;
+            background: linear-gradient(180deg, var(--bg-dark) 0%, #172033 100%);
+        }
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--bg-dark);
+            padding: 1rem 2.5rem;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+            border: 2px solid var(--accent);
+        }
+        .btn:hover {
+            background: transparent;
+            color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Typing effect */
+        .typing-text::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .timeline-header { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Philani Sithole</h1>
+        <p class="typing-text" id="typing"></p>
+        <div class="badges">
+            <span class="badge">BEngTech Industrial Engineering</span>
+            <span class="badge">Lean Six Sigma Green Belt</span>
+            <span class="badge">StSAIIE Member</span>
+        </div>
+    </div>
+
+    <!-- Impact Section -->
+    <section>
+        <h2 class="reveal">Operational Impact</h2>
+        <div class="metrics-grid">
+            <div class="metric-card reveal">
+                <div class="metric-value">R84,417</div>
+                <div class="metric-label">Annualized Labour Savings via 8 CI Initiatives</div>
+            </div>
+            <div class="metric-card reveal">
+                <div class="metric-value">85% → 97%</div>
+                <div class="metric-label">Line Balancing Efficiency Improvement</div>
+            </div>
+            <div class="metric-card reveal">
+                <div class="metric-value">-67%</div>
+                <div class="metric-label">Requisition Waiting Time (45m → 15m)</div>
+            </div>
+            <div class="metric-card reveal">
+                <div class="metric-value">49 → 54</div>
+                <div class="metric-label">Units/Hour Output Increase</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section>
+        <h2 class="reveal">Professional Experience</h2>
+        <div class="timeline-item reveal">
+            <div class="timeline-header">
+                <span class="timeline-title">Graduate Industrial Engineer</span>
+                <span class="timeline-date">Aug 2026 – Present | City Logistics, Durban</span>
+            </div>
+            <ul class="timeline-desc">
+                <li>Architecting the Millwrights Maintenance Portal (Smartsheet + Power Automate) for data-driven preventative maintenance.</li>
+                <li>Designed AI-assisted Procurement & Spares Request Tracking System (Power Apps) to tighten lead times.</li>
+                <li>Built interactive 3D warehouse layout in SketchUp integrated into Power BI with predictive maintenance Gantt forecasting.</li>
+            </ul>
+        </div>
+        <div class="timeline-item reveal">
+            <div class="timeline-header">
+                <span class="timeline-title">Industrial Engineering Intern & Team Leader</span>
+                <span class="timeline-date">Feb 2026 – Aug 2026 | ASSA ABLOY, Pinetown</span>
+            </div>
+            <ul class="timeline-desc">
+                <li>Engineered a Power BI Warehouse Digital Twin for rack-slotting optimization and Cpk-based Picker Allocation dashboard.</li>
+                <li>Reduced shortage-capture time by 75% (8 → 2 mins) via automated workflows.</li>
+                <li>Promoted to team leader; trained incoming interns in IE fundamentals, data integrity, and Lean Six Sigma.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Tech Stack Section -->
+    <section>
+        <h2 class="reveal">Technical Capabilities</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;" class="reveal">
+            Bridging machine-level signals with boardroom KPIs through low-code architecture.
+        </p>
+        <div class="tech-stack reveal">
+            <div class="tech-item">Power BI</div>
+            <div class="tech-item">Power Apps</div>
+            <div class="tech-item">Power Automate</div>
+            <div class="tech-item">Smartsheet</div>
+            <div class="tech-item">SAP Business One</div>
+            <div class="tech-item">SketchUp 3D</div>
+            <div class="tech-item">n8n Automation</div>
+            <div class="tech-item">SPC / Cpk Analysis</div>
+            <div class="tech-item">DMAIC & Kaizen</div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta reveal">
+        <h2>Let’s Build Resilient Operations</h2>
+        <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">
+            Currently formalizing industrial systems ownership and ECSA candidate registration. 
+            Open to collaborating on productized, rapid-deployment spares and maintenance tracking systems.
+        </p>
+        <a href="mailto:philani.sithole@example.com" class="btn">Get In Touch</a>
+        <div style="margin-top: 2rem; display: flex; gap: 1.5rem; justify-content: center;">
+            <a href="#" style="color: var(--accent); text-decoration: none;">GitHub Portfolio</a>
+            <a href="#" style="color: var(--accent); text-decoration: none;">LinkedIn Profile</a>
+        </div>
+    </section>
+
+    <script>
+        // Typing Effect
+        const text = "Translating floor-level bottlenecks into live, low-cost analytical systems.";
+        const typingElement = document.getElementById('typing');
+        let i = 0;
+        function typeWriter() {
+            if (i < text.length) {
+                typingElement.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(typeWriter, 40);
+            }
+        }
+        setTimeout(typeWriter, 1000);
+
+        // Scroll Reveal Animation
+        const observerOptions = { threshold: 0.1, rootMargin: "0px 0px -50px 0px" };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Number Counter Animation
+        const metricObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = entry.target;
+                    const finalValue = target.innerText;
+                    // Simple animation trigger, in production you'd parse numbers and count up
+                    target.style.opacity = 1;
+                    target.style.transform = 'scale(1.1)';
+                    setTimeout(() => { target.style.transform = 'scale(1)'; }, 300);
+                    metricObserver.unobserve(target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.metric-value').forEach(el => metricObserver.observe(el));
+    </script>
+</body>
+</html>
